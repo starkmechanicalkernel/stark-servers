@@ -68,6 +68,7 @@ pub fn open_db(dir: &FsPath) -> Result<Connection> {
         CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY, server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE, kind TEXT NOT NULL, message TEXT NOT NULL, opened INTEGER NOT NULL, closed INTEGER);
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
     "#)?;
+    crate::starkid::migrate(&c);
     #[cfg(unix)]
     { use std::os::unix::fs::PermissionsExt; let _ = std::fs::set_permissions(dir.join("stark-servers.db"), std::fs::Permissions::from_mode(0o600)); }
     Ok(c)
@@ -215,6 +216,7 @@ pub async fn serve(data: &FsPath, bind: SocketAddr, secure_cookie: bool) -> Resu
         .route("/api/users/{id}", axum::routing::delete(remove_user))
         .route("/api/settings", get(get_settings).put(put_settings))
         .route("/api/settings/test", post(test_webhook))
+        .merge(crate::starkid::routes::<AppState>())
         .with_state(st);
     let listener = tokio::net::TcpListener::bind(bind).await.with_context(|| format!("listening on {bind}"))?;
     eprintln!("Stark Servers manager on http://{bind}  (put it behind HTTPS before using it over the internet)");
@@ -674,4 +676,12 @@ async fn notify(st: &St, text: String) -> Result<()> {
         Ok(())
     }).await??;
     Ok(())
+}
+
+// ---------------- Stark ID ----------------
+
+impl crate::starkid::Host for AppState {
+    fn db(&self) -> &Mutex<Connection> { &self.db }
+    fn audit(&self, who: &str, what: &str) { AppState::audit(self, who, what) }
+    fn secure_cookie(&self) -> bool { self.secure_cookie }
 }

@@ -60,6 +60,18 @@ stark-servers agent-service | sudo tee /etc/systemd/system/stark-servers-agent.s
 sudo systemctl daemon-reload && sudo systemctl enable --now stark-servers-agent
 ```
 
+## Sign in with Stark ID
+
+Connect to [Stark ID](https://github.com/starkmechanicalkernel/stark-id) (or another OpenID Connect provider) so people use one account for all your apps:
+
+```
+stark-servers stark-id --issuer https://id.example.com --client-id servers --public-url https://servers.example.com
+```
+
+The client secret is read from `STARK_ID_SECRET` or asked for. The command prints the addresses to register in Stark ID. Roles come from groups: `servers-owner`, `servers-admin` and `servers-viewer` (change them with `--owner-group`, `--admin-group` and `--viewer-group`). People in none of these groups are refused. The sign-in page gets a **Sign in with Stark ID** button, and local password accounts keep working. When someone signs out of Stark ID or is switched off there, they are signed out here too.
+
+Turn it off with `stark-servers stark-id --off`.
+
 ## Commands
 
 | Command | What it does |
@@ -68,6 +80,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now stark-servers-agent
 | `stark-servers run` | Runs the manager. `--bind` (default `127.0.0.1:8770`), `--https` when it's behind HTTPS, `--data`. |
 | `stark-servers agent` | Runs the agent. First time: `--manager URL --join CODE`; options `--name`, `--allow-commands`, `--no-commands`, `--watch SERVICE`, `--config`. |
 | `stark-servers agent-service` | Prints a systemd unit for the agent. |
+| `stark-servers stark-id` | Turns on **Sign in with Stark ID**: `--issuer`, `--client-id`, `--public-url`, group options; `--off` to turn it off. |
 | `stark-servers reset-password --user NAME` | Sets a new password if someone is locked out. |
 
 ## Security

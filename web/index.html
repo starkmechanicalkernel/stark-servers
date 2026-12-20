@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stark Servers</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="top" id="top" hidden>
+  <a class="brand" href="#/">Stark <i>Servers</i></a>
+  <nav id="nav" aria-label="Main">
+    <a href="#/" data-nav="servers">Servers</a>
+    <a href="#/alerts" data-nav="alerts">Alerts <span id="alert-count"></span></a>
+    <a href="#/log" data-nav="log" data-min="admin">Log</a>
+    <a href="#/settings" data-nav="settings">Settings</a>
+  </nav>
+  <button class="link" id="signout" type="button">Sign out</button>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="foot">Stark Servers by <a href="https://starkmk.com" rel="noopener">StarkMK</a></footer>
+<dialog id="confirm">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <pre id="confirm-cmd" hidden></pre>
+    <div class="row-end"><button value="no" class="ghost">Cancel</button><button value="yes" id="confirm-yes">Run</button></div>
+  </form>
+</dialog>
+</body>
+</html>

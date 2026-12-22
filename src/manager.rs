@@ -156,8 +156,9 @@ impl FromRequestParts<St> for User {
 }
 
 fn client_ip(peer: SocketAddr, headers: &HeaderMap) -> IpAddr {
+    // The proxy in front adds the real address last. Anything before that could be made up by the visitor.
     if peer.ip().is_loopback() {
-        if let Some(ip) = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok()).and_then(|v| v.split(',').next()).and_then(|v| v.trim().parse().ok()) {
+        if let Some(ip) = headers.get_all("x-forwarded-for").iter().last().and_then(|v| v.to_str().ok()).and_then(|v| v.rsplit(',').next()).and_then(|v| v.trim().parse().ok()) {
             return ip;
         }
     }
